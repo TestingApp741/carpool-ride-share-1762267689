@@ -1,0 +1,53 @@
+<header style="background-color:#004d99; color:#fff; padding:1rem; text-align:center; font-family:Arial, sans-serif;">
+  <h1>Carpool App Backend Smoke Test</h1>
+  <p style="margin:0.25rem 0 0 0; font-size:0.9rem;">Quick verification of API endpoints and server responsiveness</p>
+</header>
+
+<main style="font-family:Arial, sans-serif; max-width:600px; margin:2rem auto; padding:0 1rem;">
+  <section aria-label="API Endpoint Tests" style="margin-bottom:2rem;">
+    <h2 style="color:#004d99; font-size:1.25rem; margin-bottom:1rem;">API Endpoint Checks</h2>
+    <button id="btnTestHealth" style="background:#007acc; color:#fff; border:none; padding:0.5rem 1rem; font-size:1rem; cursor:pointer; border-radius:4px;">Test Health Endpoint</button>
+    <div id="resultHealth" role="region" aria-live="polite" style="margin-top:0.5rem; min-height:1.5rem; font-weight:bold;"></div>
+
+    <button id="btnTestRides" style="background:#007acc; color:#fff; border:none; padding:0.5rem 1rem; font-size:1rem; cursor:pointer; border-radius:4px; margin-top:1rem;">Test Rides Endpoint</button>
+    <div id="resultRides" role="region" aria-live="polite" style="margin-top:0.5rem; min-height:1.5rem; font-weight:bold;"></div>
+  </section>
+
+  <section aria-label="Instructions" style="font-size:0.9rem; color:#333;">
+    <h2 style="color:#004d99; font-size:1.1rem; margin-bottom:0.5rem;">Instructions</h2>
+    <ul>
+      <li>Click the buttons above to send requests to the backend API.</li>
+      <li>Results will display below each button indicating success or failure.</li>
+      <li>Use this page to quickly verify backend availability during development.</li>
+      <li>Check browser console for detailed error logs if tests fail.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  async function testEndpoint(url, resultElement) {
+    resultElement.textContent = 'Testing...';
+    try {
+      const response = await fetch(url, {cache: 'no-store'});
+      if (!response.ok) {
+        resultElement.textContent = `Error: ${response.status} ${response.statusText}`;
+        resultElement.style.color = 'red';
+        return;
+      }
+      const data = await response.json();
+      resultElement.textContent = 'Success: ' + JSON.stringify(data);
+      resultElement.style.color = 'green';
+    } catch (error) {
+      resultElement.textContent = 'Fetch error: ' + error.message;
+      resultElement.style.color = 'red';
+    }
+  }
+
+  document.getElementById('btnTestHealth').addEventListener('click', () => {
+    testEndpoint('/api/health', document.getElementById('resultHealth'));
+  });
+
+  document.getElementById('btnTestRides').addEventListener('click', () => {
+    testEndpoint('/api/rides', document.getElementById('resultRides'));
+  });
+</script>
